@@ -357,9 +357,10 @@
       background:rgba(79,159,255,.15); color:var(--blue); border:1px solid rgba(79,159,255,.3);
       font-weight:600;
     }
-    table { width:100%; border-collapse:collapse; font-size:.8rem; }
-    thead th { color:var(--muted); font-weight:500; text-align:left; padding:0 12px 10px; border-bottom:1px solid rgba(255,255,255,.07); font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; }
-    tbody td { padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.04); transition:background .15s; }
+    .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table { width:100%; min-width:520px; border-collapse:collapse; font-size:.8rem; }
+    thead th { color:var(--muted); font-weight:500; text-align:left; padding:0 12px 10px; border-bottom:1px solid rgba(255,255,255,.07); font-size:.7rem; text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; }
+    tbody td { padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.04); transition:background .15s; white-space:nowrap; }
     tbody tr:last-child td { border-bottom:none; }
     tbody tr:hover td { background:rgba(255,255,255,.04); }
     .no-hist { color:var(--muted); font-size:.82rem; text-align:center; padding:24px 0; }
@@ -376,18 +377,20 @@
 
     /* ── Tooltip ── */
     [data-tip] { position:relative; cursor:help; }
-    [data-tip]:hover::after {
-      content: attr(data-tip);
-      position:absolute; bottom:120%; left:50%; transform:translateX(-50%);
-      white-space:nowrap;
-      background:#0f172a;
-      border:1px solid var(--glass-border);
-      border-radius:8px;
-      padding:5px 10px;
-      font-size:.7rem;
-      color:var(--text);
-      pointer-events:none;
-      z-index:99;
+    @media (hover: hover) {
+      [data-tip]:hover::after {
+        content: attr(data-tip);
+        position:absolute; bottom:120%; left:50%; transform:translateX(-50%);
+        white-space:nowrap;
+        background:#0f172a;
+        border:1px solid var(--glass-border);
+        border-radius:8px;
+        padding:5px 10px;
+        font-size:.7rem;
+        color:var(--text);
+        pointer-events:none;
+        z-index:99;
+      }
     }
 
     /* ── Speed quality label ── */
@@ -396,6 +399,126 @@
       font-size:.65rem; font-weight:700; padding:2px 8px;
       border-radius:99px; margin-left:6px;
       vertical-align:middle;
+    }
+
+    /* ── Mobile Optimization ── */
+    @media (max-width: 640px) {
+      .page { padding: 0 12px 48px; }
+
+      /* Header: logo left, badge right, no wrap */
+      header { padding: 16px 0 4px; gap: 8px; flex-wrap: nowrap; }
+      .logo-icon { width: 36px; height: 36px; font-size: 1rem; border-radius: 10px; flex-shrink: 0; }
+      .logo-text { font-size: 1.15rem; }
+      .logo-sub { display: none; }
+      .server-badge { padding: 5px 10px; font-size: 0.65rem; flex-shrink: 0; gap: 5px; }
+      .server-badge .dot { width: 6px; height: 6px; }
+
+      /* Info chips: 2 columns */
+      .info-bar { gap: 7px; margin: 14px 0; grid-template-columns: repeat(2, 1fr); }
+      .chip { padding: 10px 12px; border-radius: 12px; }
+      .chip .c-label { font-size: 0.58rem; margin-bottom: 3px; }
+      .chip .c-val { font-size: 0.82rem; }
+
+      /* Gauges: DL + UL side by side, Ping full-width horizontal below */
+      .gauges-section {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 9px;
+        margin-bottom: 10px;
+      }
+      /* DL and UL: compact vertical cards */
+      .gauge-card {
+        padding: 20px 10px 16px;
+        border-radius: 18px;
+        gap: 5px;
+      }
+      .gauge-card .g-icon { top: 10px; right: 10px; font-size: 0.9rem; }
+      .gauge-card .g-title { font-size: 0.65rem; letter-spacing: .08em; }
+      .svg-gauge { width: 108px; height: 108px; }
+      .g-val { font-size: 1.5rem; }
+      .g-unit { font-size: 0.62rem; }
+      .gauge-card .g-label { font-size: 0.68rem; min-height: 1em; }
+
+      /* Ping: full-width horizontal pill */
+      .gauge-card.png {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 14px 18px;
+        gap: 14px;
+        min-height: 0;
+      }
+      .gauge-card.png .g-icon {
+        position: static;
+        order: 0;
+        font-size: 1.3rem;
+        opacity: 0.8;
+        flex-shrink: 0;
+      }
+      .gauge-card.png .g-title { display: none; }
+      .gauge-card.png .svg-gauge { width: 76px; height: 76px; flex-shrink: 0; order: 1; }
+      .gauge-card.png .gauge-center .g-val { font-size: 1.1rem; }
+      .gauge-card.png .gauge-center .g-unit { font-size: 0.6rem; }
+      /* Ping label sits to the right as a flex item */
+      .gauge-card.png .g-label {
+        order: 2;
+        flex: 1;
+        text-align: right;
+        font-size: 0.78rem;
+        color: var(--text);
+        font-weight: 600;
+      }
+      /* Insert "Ping / RTT" title inline */
+      .gauge-card.png::after {
+        content: 'Ping · RTT';
+        position: absolute;
+        top: 50%; left: 110px;
+        transform: translateY(-50%);
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      /* Stats: 3 columns on mobile */
+      .stats-row {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+      .stat-card { padding: 11px 10px; border-radius: 13px; }
+      .stat-card .s-lbl { font-size: 0.58rem; margin-bottom: 4px; }
+      .stat-card .s-val { font-size: 1rem; }
+      .stat-card .s-sub { font-size: 0.58rem; }
+
+      /* Progress */
+      .progress-card { padding: 14px 16px; border-radius: 16px; gap: 10px; margin-bottom: 12px; }
+      .prog-title { font-size: 0.82rem; }
+      .prog-pct { font-size: 0.78rem; }
+      .prog-steps { gap: 5px; }
+      .pill { font-size: 0.62rem; padding: 3px 9px; }
+
+      /* CTA: full-width stacked */
+      .cta-row { flex-direction: column; gap: 9px; margin: 10px 0 18px; }
+      .btn-start { width: 100%; padding: 16px 24px; font-size: 0.95rem; }
+      .btn-share { width: 100%; padding: 14px 24px; font-size: 0.88rem; }
+
+      /* History */
+      .history-card { padding: 14px 14px; border-radius: 16px; }
+      .h-title { font-size: 0.8rem; margin-bottom: 12px; }
+
+      footer { font-size: 0.65rem; padding: 16px 0 6px; }
+    }
+
+    /* 480px and below: extra squeeze */
+    @media (max-width: 480px) {
+      .svg-gauge { width: 96px; height: 96px; }
+      .g-val { font-size: 1.3rem; }
+      .gauge-card.png .svg-gauge { width: 68px; height: 68px; }
+      .gauge-card.png .gauge-center .g-val { font-size: 1rem; }
+      .gauge-card.png::after { left: 98px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -660,31 +783,73 @@ $('browser').textContent = detectBrowser();
 
 function detectConnection() {
   const nc = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (nc) {
-    const t = nc.effectiveType || nc.type || '?';
-    const d = nc.downlink ? ` · ~${nc.downlink} Mbps` : '';
-    return t.toUpperCase() + d;
+  if (!nc) return 'Unknown';
+
+  const type         = nc.type;         // 'wifi' | 'cellular' | 'ethernet' | ...
+  const effectiveType = nc.effectiveType; // 'slow-2g' | '2g' | '3g' | '4g'
+  const downlink     = nc.downlink;      // Mbps hint
+
+  const dl = downlink ? ` · ~${downlink} Mbps` : '';
+
+  if (type === 'wifi')     return 'Wi-Fi' + dl;
+  if (type === 'ethernet') return 'Ethernet' + dl;
+
+  if (type === 'cellular' || effectiveType) {
+    // Browser can't distinguish 4G from 5G — effectiveType caps at '4g'
+    // Show '4G / 5G' when high-speed cellular is detected
+    const gen = effectiveType === '4g'    ? '4G / 5G'
+              : effectiveType === '3g'    ? '3G'
+              : effectiveType === '2g'    ? '2G'
+              : effectiveType === 'slow-2g' ? 'Slow 2G'
+              : 'Cellular';
+    return gen + dl;
   }
+
   return 'Unknown';
 }
 $('connection').textContent = detectConnection();
 
 // ─────────────────────────────────────────────
-//  IP Info
+//  IP Info — waterfall across 3 free APIs
 // ─────────────────────────────────────────────
 async function fetchIPInfo() {
-  try {
-    const res = await fetch('https://ipapi.co/json/', { cache:'no-store' });
-    const d = await res.json();
-    $('ip').textContent       = d.ip || '—';
-    $('location').textContent = [d.city, d.region, d.country_name].filter(Boolean).join(', ') || '—';
-    $('isp').textContent      = d.org || '—';
-    ['ip','location','isp'].forEach(id => $$(id).classList.remove('loading'));
-  } catch {
-    ['ip','location','isp'].forEach(id => { $(id).textContent = 'Unavailable'; $(id).classList.remove('loading'); });
+  const apis = [
+    // freeipapi.com — generous rate limits, HTTPS, CORS open
+    async () => {
+      const r = await fetch('https://freeipapi.com/api/json', { cache:'no-store' });
+      const d = await r.json();
+      if (!d.ipAddress) throw new Error('no ip');
+      return { ip: d.ipAddress, city: d.cityName, region: d.regionName, country: d.countryName, isp: d.isp||'' };
+    },
+    // ipwho.is — no key needed, CORS open
+    async () => {
+      const r = await fetch('https://ipwho.is/', { cache:'no-store' });
+      const d = await r.json();
+      if (!d.ip || !d.success) throw new Error('no ip');
+      return { ip: d.ip, city: d.city, region: d.region, country: d.country, isp: d.connection?.org||d.connection?.isp||'' };
+    },
+    // ipapi.co fallback
+    async () => {
+      const r = await fetch('https://ipapi.co/json/', { cache:'no-store' });
+      const d = await r.json();
+      if (!d.ip) throw new Error('no ip');
+      return { ip: d.ip, city: d.city, region: d.region, country: d.country_name, isp: d.org||'' };
+    },
+  ];
+
+  for (const api of apis) {
+    try {
+      const info = await api();
+      $('ip').textContent       = info.ip || '—';
+      $('location').textContent = [info.city, info.region, info.country].filter(Boolean).join(', ') || '—';
+      $('isp').textContent      = info.isp || '—';
+      ['ip','location','isp'].forEach(id => $(id).classList.remove('loading'));
+      return info;
+    } catch {}
   }
+  // All APIs failed
+  ['ip','location','isp'].forEach(id => { $(id).textContent = 'Unavailable'; $(id).classList.remove('loading'); });
 }
-function $$(id) { return $(id); }
 
 // ─────────────────────────────────────────────
 //  DNS
@@ -698,74 +863,255 @@ async function measureDNS() {
 }
 
 // ─────────────────────────────────────────────
-//  Ping
+//  Ping — most accurate browser-available method
+//
+//  Uses XHR readyState===2 (HEADERS_RECEIVED) on a warmed keep-alive
+//  connection to Cloudflare. HEADERS_RECEIVED fires the instant the server's
+//  response headers arrive — no DNS, no TLS, no body wait.
+//  On a keep-alive connection: wall-clock(HEADERS_RECEIVED) ≈ true RTT.
+//
+//  Cross-checks with PerformanceResourceTiming sendEnd→responseStart when
+//  the browser exposes it (Timing-Allow-Origin: * on Cloudflare).
 // ─────────────────────────────────────────────
-async function measurePing(n = 10) {
-  const times = [];
-  for (let i = 0; i < n; i++) {
-    try {
-      const t0 = performance.now();
-      await fetch(`https://1.1.1.1/favicon.ico?t=${Date.now()}`, { method:'HEAD', mode:'no-cors', cache:'no-store' });
-      times.push(performance.now() - t0);
-    } catch {}
-    if (i < n-1) await sleep(50);
+async function measurePing(samples = 20, onTick = null) {
+  const makeUrl = () =>
+    `https://speed.cloudflare.com/__down?bytes=0&nc=${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+
+  // Warm-up: 3 fetches to establish and settle the keep-alive connection.
+  // The first establishes TCP+TLS; subsequent ones reuse the socket.
+  for (let w = 0; w < 3; w++) {
+    try { await fetch(makeUrl(), { cache:'no-store' }); } catch {}
+    await sleep(60);
   }
-  if (!times.length) return { ping:null, jitter:null };
-  times.sort((a,b)=>a-b);
-  const trimmed = times.slice(1,-1);
-  const avg = trimmed.reduce((s,v)=>s+v,0) / trimmed.length;
-  let jSum = 0;
-  for (let i=1;i<trimmed.length;i++) jSum += Math.abs(trimmed[i]-trimmed[i-1]);
-  const jitter = trimmed.length > 1 ? jSum/(trimmed.length-1) : 0;
-  return { ping: Math.round(avg), jitter: Math.round(jitter) };
-}
 
-// ─────────────────────────────────────────────
-//  Download
-// ─────────────────────────────────────────────
-async function measureDownload(onTick) {
-  const bytes = 25_000_000;
-  const url = `https://speed.cloudflare.com/__down?bytes=${bytes}&t=${Date.now()}`;
-  const t0 = performance.now();
-  try {
-    const resp = await fetch(url, { cache:'no-store' });
-    const reader = resp.body.getReader();
-    let received = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      received += value.length;
-      const secs = (performance.now()-t0)/1000;
-      onTick((received*8)/(secs*1e6), received);
-    }
-    const secs = (performance.now()-t0)/1000;
-    return { mbps:(received*8)/(secs*1e6), bytes:received };
-  } catch { return { mbps:null, bytes:0 }; }
-}
+  performance.clearResourceTimings();
+  const times = [];
 
-// ─────────────────────────────────────────────
-//  Upload
-// ─────────────────────────────────────────────
-async function measureUpload(onTick) {
-  const size = 5_000_000;
-  const data = new Uint8Array(size);
-  crypto.getRandomValues(data.subarray(0, Math.min(65536, size)));
-  for (let i=65536;i<size;i++) data[i]=i&0xff;
-  const t0 = performance.now();
-  try {
-    const xhr = new XMLHttpRequest();
-    await new Promise((res,rej) => {
-      xhr.open('POST', `https://speed.cloudflare.com/__up?t=${Date.now()}`);
-      xhr.upload.onprogress = e => {
-        const s = (performance.now()-t0)/1000;
-        if (s > 0) onTick((e.loaded*8)/(s*1e6), e.loaded);
+  for (let i = 0; i < samples; i++) {
+    const url = makeUrl();
+
+    const rtt = await new Promise(resolve => {
+      const xhr = new XMLHttpRequest();
+      const t0  = performance.now();
+      let   ttfb = null; // Time-To-First-Byte captured at readyState 2
+
+      xhr.open('GET', url);
+      xhr.responseType = 'arraybuffer'; // avoid text parsing overhead
+
+      // readyState 2 = HEADERS_RECEIVED: response status + headers received.
+      // On a warm keep-alive socket this fires as soon as the server's first
+      // response byte crosses the wire → ≈ network RTT.
+      xhr.onreadystatechange = () => {
+        if (xhr.readyState === 2 && ttfb === null) {
+          ttfb = performance.now() - t0;
+        }
       };
-      xhr.onload = res; xhr.onerror = rej; xhr.onabort = rej;
-      xhr.send(new Blob([data]));
+
+      xhr.onload = () => {
+        // Cross-check with ResourceTiming sendEnd→responseStart if available
+        const entries = performance.getEntriesByName(url, 'resource');
+        if (entries.length) {
+          const e = entries[entries.length - 1];
+          // sendEnd > 0 means browser exposed timing (Timing-Allow-Origin: *)
+          if (e.sendEnd > 0 && e.responseStart > 0) {
+            const tRtt = e.responseStart - e.sendEnd;
+            if (tRtt > 0 && tRtt < 2000) {
+              performance.clearResourceTimings();
+              return resolve(tRtt);
+            }
+          }
+        }
+        performance.clearResourceTimings();
+        // Fall back to HEADERS_RECEIVED wall-clock, then total wall-clock
+        resolve(ttfb !== null ? ttfb : performance.now() - t0);
+      };
+
+      xhr.onerror   = () => { performance.clearResourceTimings(); resolve(null); };
+      xhr.ontimeout = () => { performance.clearResourceTimings(); resolve(null); };
+      xhr.timeout   = 5000;
+      xhr.send();
     });
-    const s = (performance.now()-t0)/1000;
-    return { mbps:(size*8)/(s*1e6), bytes:size };
-  } catch { return { mbps:null, bytes:0 }; }
+
+    if (rtt !== null && rtt > 0 && rtt < 5000) {
+      times.push(rtt);
+      if (onTick && times.length > 0) {
+        const s   = [...times].sort((a,b) => a-b);
+        const mid = Math.floor(s.length / 2);
+        const med = s.length % 2 ? s[mid] : (s[mid-1]+s[mid])/2;
+        onTick(Math.round(med), i+1, samples);
+      }
+    }
+    if (i < samples - 1) await sleep(100);
+  }
+
+  if (!times.length) return { ping:null, jitter:null };
+
+  const sorted = [...times].sort((a,b) => a-b);
+  const mid    = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+
+  // Jitter = mean absolute deviation of consecutive (chronological) samples
+  // after dropping top-15% spike outliers
+  const p85   = sorted[Math.floor(sorted.length * 0.85)];
+  const clean = times.filter(t => t <= p85);
+  let jSum = 0;
+  for (let i = 1; i < clean.length; i++) jSum += Math.abs(clean[i] - clean[i-1]);
+  const jitter = clean.length > 1 ? jSum / (clean.length-1) : 0;
+
+  return { ping: Math.round(median), jitter: Math.round(jitter) };
+}
+
+// ─────────────────────────────────────────────
+//  Download (sustained time-based multi-stream test)
+// ─────────────────────────────────────────────
+async function measureDownload(durationMs = 12000, onTick) {
+  const controller = new AbortController();
+  const start = performance.now();
+  const warmupMs = 800; // skip initial TCP slow-start for final average
+  let totalBytes = 0;
+  let warmupBytes = 0;
+  let warmupCaptured = false;
+  let lastTick = 0;
+  let failed = 0;
+
+  const timer = setTimeout(() => controller.abort(), durationMs);
+
+  async function worker(workerId) {
+    while (!controller.signal.aborted) {
+      const chunkBytes = 25_000_000;
+      const url = `https://speed.cloudflare.com/__down?bytes=${chunkBytes}&w=${workerId}&t=${Date.now()}`;
+      try {
+        const resp = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        const reader = resp.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          totalBytes += value.length;
+          const elapsed = performance.now() - start;
+          if (!warmupCaptured && elapsed >= warmupMs) {
+            warmupBytes = totalBytes;
+            warmupCaptured = true;
+          }
+          if (elapsed - lastTick >= 90) {
+            lastTick = elapsed;
+            const calcBytes = warmupCaptured ? (totalBytes - warmupBytes) : totalBytes;
+            const calcSecs = (warmupCaptured ? (elapsed - warmupMs) : elapsed) / 1000;
+            if (calcSecs > 0.05) {
+              onTick((calcBytes * 8) / (calcSecs * 1e6), totalBytes, Math.min(elapsed / durationMs, 1));
+            }
+          }
+        }
+      } catch (e) {
+        if (controller.signal.aborted) break;
+        failed++;
+        if (failed > 4) break;
+      }
+    }
+  }
+
+  await Promise.all([worker(1), worker(2)]);
+  clearTimeout(timer);
+
+  const totalElapsed = performance.now() - start;
+  if (totalBytes === 0) return { mbps: null, bytes: 0 };
+
+  const steadyBytes = warmupCaptured ? (totalBytes - warmupBytes) : totalBytes;
+  const steadySecs = (warmupCaptured ? Math.max(totalElapsed - warmupMs, 500) : totalElapsed) / 1000;
+  return { mbps: (steadyBytes * 8) / (steadySecs * 1e6), bytes: totalBytes };
+}
+
+// ─────────────────────────────────────────────
+//  Upload (sustained time-based multi-stream test)
+// ─────────────────────────────────────────────
+async function measureUpload(durationMs = 10000, onTick) {
+  const chunkSize = 4_000_000;
+  const data = new Uint8Array(chunkSize);
+  crypto.getRandomValues(data.subarray(0, Math.min(65536, chunkSize)));
+  for (let i = 65536; i < chunkSize; i++) data[i] = i & 0xff;
+  const blob = new Blob([data]);
+
+  const start = performance.now();
+  const warmupMs = 800;
+  let stopped = false;
+  let completedBytes = 0;
+  const inFlight = [0, 0];
+  let warmupBytes = 0;
+  let warmupCaptured = false;
+  let lastTick = 0;
+  const xhrs = new Set();
+
+  const timer = setTimeout(() => {
+    stopped = true;
+    xhrs.forEach(x => { try { x.abort(); } catch {} });
+  }, durationMs);
+
+  function getTotal() {
+    return completedBytes + inFlight[0] + inFlight[1];
+  }
+
+  function report() {
+    const elapsed = performance.now() - start;
+    const total = getTotal();
+    if (!warmupCaptured && elapsed >= warmupMs) {
+      warmupBytes = total;
+      warmupCaptured = true;
+    }
+    if (elapsed - lastTick >= 90) {
+      lastTick = elapsed;
+      const calcBytes = warmupCaptured ? (total - warmupBytes) : total;
+      const calcSecs = (warmupCaptured ? (elapsed - warmupMs) : elapsed) / 1000;
+      if (calcSecs > 0.05) {
+        onTick((calcBytes * 8) / (calcSecs * 1e6), total, Math.min(elapsed / durationMs, 1));
+      }
+    }
+  }
+
+  async function worker(idx) {
+    let failed = 0;
+    while (!stopped) {
+      await new Promise(resolve => {
+        const xhr = new XMLHttpRequest();
+        xhrs.add(xhr);
+        xhr.open('POST', `https://speed.cloudflare.com/__up?w=${idx}&t=${Date.now()}`);
+        xhr.upload.onprogress = e => {
+          if (stopped) return;
+          inFlight[idx] = e.loaded;
+          report();
+        };
+        xhr.onload = () => {
+          xhrs.delete(xhr);
+          completedBytes += inFlight[idx] || chunkSize;
+          inFlight[idx] = 0;
+          resolve();
+        };
+        xhr.onerror = () => {
+          xhrs.delete(xhr);
+          inFlight[idx] = 0;
+          failed++;
+          resolve();
+        };
+        xhr.onabort = () => {
+          xhrs.delete(xhr);
+          completedBytes += inFlight[idx];
+          inFlight[idx] = 0;
+          resolve();
+        };
+        xhr.send(blob);
+      });
+      if (failed > 3) break;
+    }
+  }
+
+  await Promise.all([worker(0), worker(1)]);
+  clearTimeout(timer);
+
+  const total = getTotal();
+  const totalElapsed = performance.now() - start;
+  if (total === 0) return { mbps: null, bytes: 0 };
+
+  const steadyBytes = warmupCaptured ? (total - warmupBytes) : total;
+  const steadySecs = (warmupCaptured ? Math.max(totalElapsed - warmupMs, 500) : totalElapsed) / 1000;
+  return { mbps: (steadyBytes * 8) / (steadySecs * 1e6), bytes: total };
 }
 
 // ─────────────────────────────────────────────
@@ -828,6 +1174,7 @@ async function startTest() {
   $('val-quality').textContent='—';
   $('val-quality').style.color='var(--muted)';
   ['info','dns','ping','dl','ul','done'].forEach(id=>setPill(id,''));
+  $('prog-title').style.color = 'var(--text)';
   setProgress(0,'Starting…');
 
   // 1. IP Info
@@ -835,21 +1182,26 @@ async function startTest() {
   setProgress(3,'Fetching network info…');
   await fetchIPInfo();
   setPill('info','done');
-  setProgress(10);
+  setProgress(8);
 
   // 2. DNS
   setPill('dns','active');
-  setProgress(12,'Measuring DNS…');
+  setProgress(10,'Measuring DNS…');
   const dns = await measureDNS();
   $('val-dns').textContent = dns!=null ? dns+' ms' : 'N/A';
   setPill('dns','done');
-  setProgress(20);
+  setProgress(15);
 
   // 3. Ping
   setPill('ping','active');
   setCard('ping', true);
-  setProgress(22,'Measuring ping & jitter…');
-  const { ping, jitter } = await measurePing(10);
+  setProgress(16,'Measuring ping & jitter…');
+  const { ping, jitter } = await measurePing(20, (medPing, idx, total) => {
+    $('val-ping').textContent = medPing;
+    $('lbl-ping').textContent = `Sampling ${idx}/${total}…`;
+    setGauge('ping', Math.max(0, 1 - medPing/300));
+    setProgress(16 + (idx/total)*16);
+  });
   if (ping != null) {
     $('val-ping').textContent = ping;
     $('val-jitter').textContent = jitter+' ms';
@@ -861,20 +1213,20 @@ async function startTest() {
   }
   setCard('ping', false);
   setPill('ping','done');
-  setProgress(35);
+  setProgress(34);
   await sleep(250);
 
   // 4. Download
   setPill('dl','active');
   setCard('dl', true);
-  setProgress(36,'Testing download…');
+  setProgress(35,'Testing download speed…');
   let dlRes = { mbps:null, bytes:0 };
   try {
-    dlRes = await measureDownload((mbps, bytes) => {
+    dlRes = await measureDownload(12000, (mbps, bytes, fracTime) => {
       $('val-dl').textContent = fmt(mbps);
       $('lbl-dl').textContent = `↓ ${fmt(mbps)} Mbps receiving…`;
       setGauge('dl', Math.min(mbps/200, 1));
-      setProgress(36 + (bytes/25e6)*29);
+      setProgress(35 + fracTime*32);
     });
   } catch {}
   if (dlRes.mbps != null) {
@@ -885,20 +1237,20 @@ async function startTest() {
   } else { $('val-dl').textContent='Error'; $('lbl-dl').textContent='Test failed'; }
   setCard('dl', false);
   setPill('dl','done');
-  setProgress(67);
+  setProgress(68);
   await sleep(250);
 
   // 5. Upload
   setPill('ul','active');
   setCard('ul', true);
-  setProgress(68,'Testing upload…');
+  setProgress(69,'Testing upload speed…');
   let ulRes = { mbps:null, bytes:0 };
   try {
-    ulRes = await measureUpload((mbps, loaded) => {
+    ulRes = await measureUpload(10000, (mbps, loaded, fracTime) => {
       $('val-ul').textContent = fmt(mbps);
       $('lbl-ul').textContent = `↑ ${fmt(mbps)} Mbps sending…`;
       setGauge('ul', Math.min(mbps/100, 1));
-      setProgress(68 + (loaded/5e6)*27);
+      setProgress(69 + fracTime*28);
     });
   } catch {}
   if (ulRes.mbps != null) {
@@ -955,22 +1307,24 @@ function renderHistory() {
   $('hist-count').textContent = history.length + (history.length===1?' test':' tests');
   if (!history.length) { $('hist-body').innerHTML='<div class="no-hist">No tests yet.</div>'; return; }
   $('hist-body').innerHTML = `
-    <table>
-      <thead><tr>
-        <th>Time</th><th>Ping</th><th>Jitter</th><th>Download</th><th>Upload</th><th>DNS</th><th>Quality</th>
-      </tr></thead>
-      <tbody>${history.map(r=>`
-        <tr>
-          <td style="color:var(--muted)">${r.time}</td>
-          <td style="color:var(--green)">${r.ping}</td>
-          <td style="color:var(--orange)">${r.jitter}</td>
-          <td style="color:var(--blue)">${r.dl}</td>
-          <td style="color:var(--purple)">${r.ul}</td>
-          <td style="color:var(--green)">${r.dns}</td>
-          <td>${r.q}</td>
-        </tr>`).join('')}
-      </tbody>
-    </table>`;
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Time</th><th>Ping</th><th>Jitter</th><th>Download</th><th>Upload</th><th>DNS</th><th>Quality</th>
+        </tr></thead>
+        <tbody>${history.map(r=>`
+          <tr>
+            <td style="color:var(--muted)">${r.time}</td>
+            <td style="color:var(--green)">${r.ping}</td>
+            <td style="color:var(--orange)">${r.jitter}</td>
+            <td style="color:var(--blue)">${r.dl}</td>
+            <td style="color:var(--purple)">${r.ul}</td>
+            <td style="color:var(--green)">${r.dns}</td>
+            <td>${r.q}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
 }
 
 // ─────────────────────────────────────────────
